@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0d766e">
+    <link rel="manifest" href="{% static 'plans/pwa/manifest.webmanifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'plans/pwa/apple-touch-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'plans/pwa/pwa.css' %}">
+  <meta name="theme-color" content="#f6faf8">
+  <title>{% block title %}Plan B Trip · Travel community{% endblock %}</title>
+  <style>
+    :root{color-scheme:light;--ink:#173b3b;--muted:#617775;--teal:#08776c;--teal-dark:#07584f;--line:#dce9e5;--paper:#fff;--wash:#f4f8f6;--peach:#f2a879;--shadow:0 12px 36px rgba(17,57,52,.08)}
+    *{box-sizing:border-box}html{min-width:320px}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}a{color:var(--teal-dark)}button,input,select,textarea{font:inherit}
+    .social-globalbar{position:sticky;z-index:30;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:10px clamp(16px,4vw,56px);background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(17,57,52,.04);backdrop-filter:blur(12px)}
+    .social-global-brand{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--ink);font-size:19px;font-weight:800;letter-spacing:-.045em;text-decoration:none}.social-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#d7f1e7,#a8ddd0);color:var(--teal-dark);font-size:20px}.social-global-links{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.social-global-links>a,.social-more>summary{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:11px;color:#42615d;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}.social-global-links>a:hover,.social-more>summary:hover{background:#edf6f2;color:var(--teal-dark)}.social-global-links>a[aria-current="page"]{background:#e4f3ee;color:var(--teal-dark)}.social-more{position:relative}.social-more>summary{cursor:pointer;list-style:none}.social-more>summary::-webkit-details-marker{display:none}.social-more>summary:after{content:'⌄';margin-left:7px;font-size:16px}.social-more[open]>summary{background:#edf6f2}.social-menu{position:absolute;right:0;top:calc(100% + 9px);display:grid;min-width:210px;padding:7px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.social-menu a{padding:10px 11px;border-radius:9px;color:var(--ink);font-size:14px;text-decoration:none}.social-menu a:hover{background:var(--wash)}
+    :focus-visible{outline:3px solid #eba574;outline-offset:3px}.social-page{padding:clamp(18px,4vw,44px) 16px 56px}.social-page-inner{width:min(100%,840px);margin:0 auto}.social-footer{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:760px){.social-globalbar{align-items:flex-start;gap:8px;min-height:unset;padding:10px 14px}.social-global-brand{padding-top:3px;font-size:17px}.social-brand-mark{width:32px;height:32px}.social-global-links{flex:1;flex-wrap:wrap;gap:2px}.social-global-links>a,.social-more>summary{min-height:34px;padding:6px 8px;font-size:12px}.social-menu{z-index:40}}
+    @media(max-width:560px){.social-globalbar{display:block}.social-global-brand{margin-bottom:5px}.social-global-links{width:100%;justify-content:flex-start;flex-wrap:wrap}.social-global-links>a,.social-more>summary{font-size:12px}.social-more{margin-left:auto}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <header class="social-globalbar">
+    <a class="social-global-brand" href="{% url 'home' %}#home" aria-label="Plan B Trip home"><span class="social-brand-mark" aria-hidden="true">↗</span><span>Plan B Trip</span></a>
+    <nav class="social-global-links" aria-label="Main navigation">
+      <a href="{% url 'home' %}#explore"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Explore</a>
+      <a href="{% url 'wishlist' %}"{% if request.resolver_match.url_name == 'wishlist' %} aria-current="page"{% endif %}>Saved places</a>
+      <a href="{% url 'social_home' %}"{% if request.resolver_match.url_name == 'social_home' %} aria-current="page"{% endif %}>Feed</a>
+      <a href="{% url 'social_reels' %}"{% if request.resolver_match.url_name == 'social_reels' %} aria-current="page"{% endif %}>Reels</a>
+      <a href="{% url 'social_profile' %}"{% if request.resolver_match.url_name == 'social_profile' or request.resolver_match.url_name == 'social_profile_user' %} aria-current="page"{% endif %}>Profile</a>
+      <details class="social-more"><summary aria-label="More travel community pages">More</summary><div class="social-menu">
+        <a href="{% url 'my_stories_manage' %}">My experiences</a>
+        <a href="{% url 'clear_my_history' %}">Clear my history</a>
+      </div></details>
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+  <script>document.addEventListener('click',function(e){document.querySelectorAll('.social-more[open]').forEach(function(menu){if(!menu.contains(e.target))menu.removeAttribute('open')})});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.social-more[open]').forEach(function(menu){menu.removeAttribute('open');menu.querySelector('summary').focus()})});</script>
+  <style>.history-shell{width:min(100%,820px);margin:0 auto}.history-shell h1{margin:0;font-size:clamp(27px,4vw,38px);letter-spacing:-.045em}.history-shell>p{color:var(--muted);line-height:1.65}.history-card{margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 8px 24px #163d3509}.history-card h2{margin:0 0 8px;font-size:19px}.history-card ul{padding-left:22px;color:#49645e}.history-card form{display:flex;align-items:center;gap:10px}.history-card label{color:#4c625d}.history-card button{min-height:42px;padding:9px 14px;border:1px solid #a94a3d;border-radius:11px;background:#a94a3d;color:white;font-weight:750}.history-card button:focus-visible{outline:3px solid #ef9d4f;outline-offset:2px}@media(max-width:560px){.history-card form{align-items:flex-start;flex-direction:column}}</style>
+<aside class="pbt-install" id="pbtInstall" aria-live="polite"><p><strong>Take Plan B Trip with you</strong><br><span class="pbt-install-status" id="pbtInstallStatus">Install on this device for a quick app-like launch.</span></p><button type="button" id="pbtInstallButton" hidden>Install app</button><button type="button" id="pbtInstallClose" aria-label="Dismiss install tips">Later</button></aside><script src="{% static 'plans/pwa/pwa.js' %}" defer></script><script src="{% static 'plans/pwa/install.js' %}" defer></script>\n</body>
+</html>

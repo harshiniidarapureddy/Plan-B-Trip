@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Stories | Plan B Trip</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8fb;
+            color: #102a43;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 7%;
+            background: white;
+            box-shadow: 0 2px 15px #00000008;
+        }
+
+        .logo {
+            color: #087f75;
+            font-size: 26px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back {
+            color: #087f75;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            background: linear-gradient(
+                135deg, #071d32, #087f75
+            );
+            padding: 40px;
+            border-radius: 24px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .heading p {
+            opacity: 0.9;
+        }
+
+        .write-btn {
+            display: inline-block;
+            background: white;
+            color: #087f75;
+            padding: 13px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .story {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 25px #102a4308;
+            animation: fadeUp 0.5s ease;
+            overflow-wrap: anywhere;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #dff5ef;
+            color: #087f75;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .username {
+            font-weight: 600;
+        }
+
+        .date {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .rating {
+            margin: 15px 0;
+            color: #a76500;
+            font-weight: 600;
+        }
+
+        .experience {
+            color: #475569;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .tag {
+            background: #f0f5fa;
+            color: #334155;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .hidden-spot {
+            background: #fff7df;
+            border-left: 4px solid #eab308;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .tip {
+            background: #e8f7f3;
+            border-left: 4px solid #087f75;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .visit {
+            color: #087f75;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 60px 20px;
+            border-radius: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .heading {
+                padding: 24px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+
+            .story {
+                padding: 20px;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .back {
+                font-size: 13px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .story {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="{% url 'home' %}" class="logo">
+            Plan B Trip ✈️
+        </a>
+
+        <a href="{% url 'home' %}" class="back">
+            ← Back to Home
+        </a>
+    </nav>
+
+    <main class="container">
+
+        <div class="heading">
+
+            <small>COMMUNITY STORIES</small>
+
+            <h1>{{ place.name }}</h1>
+
+            <p>
+                Real experiences. Little discoveries.
+                Better adventures.
+            </p>
+
+            <a href="{% url 'share_story' place.id %}"
+               class="write-btn">
+                ✍️ Share Your Story
+            </a>
+
+        </div>
+
+        {% for story in stories %}
+
+        <article class="story">
+
+            <div class="user">
+
+                <div class="avatar">
+                    {{ story.user.username|first|upper }}
+                </div>
+
+                <div>
+                    <div class="username">
+                        {{ story.user.username }}
+                    </div>
+
+                    <div class="date">
+                        {{ story.created_at|date:"d M Y" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="rating">
+
+                {% for i in "12345" %}
+                    {% if forloop.counter <= story.rating %}
+                        ⭐
+                    {% else %}
+                        ☆
+                    {% endif %}
+                {% endfor %}
+
+                {{ story.rating }}/5
+
+            </div>
+
+            <h2>{{ story.title }}</h2>
+
+            <div class="experience">
+                {{ story.experience|linebreaksbr }}
+            </div>
+<div style="display:flex;
+            flex-wrap:wrap;
+            gap:12px;
+            margin-top:20px;">
+
+    {% for photo in story.photos.all %}
+
+        {% if photo.is_public and photo.is_approved %}
+
+            <a href="{% url 'view_photo' photo.id %}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <img
+                    src="{% url 'view_photo' photo.id %}"
+                    alt="Travel photo of {{ place.name }}"
+                    loading="lazy"
+                    style="width:140px;
+                           height:140px;
+                           object-fit:cover;
+                           border-radius:15px;
+                           box-shadow:0 4px 12px #00000015;"
+                >
+
+            </a>
+
+        {% endif %}
+
+    {% endfor %}
+
+</div>
+            <div class="tags">
+
+                <span class="tag">
+                    👥 Best for:
+                    {{ story.get_best_for_display }}
+                </span>
+
+                {% if story.actual_spending != None %}
+                <span class="tag">
+                    💰 Spent: ₹{{ story.actual_spending }}
+                </span>
+                {% endif %}
+
+                {% if story.best_time %}
+                <span class="tag">
+                    🕒 {{ story.best_time }}
+                </span>
+                {% endif %}
+
+                {% if story.cleanliness %}
+                <span class="tag">
+                    🧹 Cleanliness:
+                    {{ story.cleanliness }}/5
+                </span>
+                {% endif %}
+
+            </div>
+
+            {% if story.hidden_spot %}
+
+            <div class="hidden-spot">
+                <strong>💎 Hidden Gem Nearby</strong>
+                <p>{{ story.hidden_spot }}</p>
+            </div>
+
+            {% endif %}
+
+            {% if story.travel_tip %}
+
+            <div class="tip">
+                <strong>💡 Before You Go</strong>
+                <p>{{ story.travel_tip }}</p>
+            </div>
+
+            {% endif %}
+
+
+            {% if user.is_authenticated and user == story.user %}
+            <form method="post" action="{% url 'delete_story' story.id %}" style="margin-top:18px;">
+                {% csrf_token %}
+                <button type="submit" style="background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;border-radius:10px;padding:10px 14px;cursor:pointer;" onclick="return confirm('Delete your story and its uploaded photos?')">Delete your story</button>
+            </form>
+            {% endif %}
+
+            <div class="visit">
+                Would visit again?
+                {{ story.get_would_visit_again_display }}
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="empty">
+
+            <div style="font-size:60px;">📝</div>
+
+            <h2>No published stories yet.</h2>
+
+            <p>Be the first to share your experience!</p>
+
+        </div>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html><div class="tags">

@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d766e">
+    <link rel="manifest" href="{% static 'plans/pwa/manifest.webmanifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'plans/pwa/apple-touch-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'plans/pwa/pwa.css' %}">
+    <title>Login | Plan B Trip</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #071d32, #087f75);
+            padding: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px #00000030;
+            animation: appear 0.6s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            color: #087f75;
+            font-size: 27px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        h1 {
+            color: #102a43;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dbe3eb;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #087f75;
+            box-shadow: 0 0 0 3px #087f7515;
+        }
+
+        button {
+            width: 100%;
+            background: #087f75;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #065f56;
+            transform: translateY(-2px);
+        }
+
+        .bottom {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .bottom a {
+            color: #087f75;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .errorlist {
+            color: #dc2626;
+            font-size: 13px;
+            padding-left: 18px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .container, button {
+                animation: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a href="{% url 'home' %}" class="logo">
+            Plan B Trip ✈️
+        </a>
+
+        <h1>Welcome back!</h1>
+
+        <p class="subtitle">
+            Your next adventure is waiting for you.
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="field">
+                <label for="id_username">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="field">
+                <label for="id_password">Password</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+            <button type="submit">
+                Login →
+            </button>
+
+        </form>
+
+        <div class="bottom">
+            Don't have an account?
+            <a href="{% url 'signup' %}">Sign Up</a>
+        </div>
+
+    </div>
+
+<aside class="pbt-install" id="pbtInstall" aria-live="polite"><p><strong>Take Plan B Trip with you</strong><br><span class="pbt-install-status" id="pbtInstallStatus">Install on this device for a quick app-like launch.</span></p><button type="button" id="pbtInstallButton" hidden>Install app</button><button type="button" id="pbtInstallClose" aria-label="Dismiss install tips">Later</button></aside><script src="{% static 'plans/pwa/pwa.js' %}" defer></script><script src="{% static 'plans/pwa/install.js' %}" defer></script>\n</body>
+</html>

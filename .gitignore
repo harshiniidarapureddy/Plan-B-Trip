@@ -1,0 +1,21 @@
+# Local secrets and environment
+.dev-secret-key
+.env
+.env.*
+!.env.example
+# Databases and private uploads
+*.sqlite3
+db.sqlite3
+media/
+backups/
+# Python / local model runtime
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+models/
+staticfiles/
+# Local logs and generated artifacts
+*.log
+.DS_Store
+Thumbs.db

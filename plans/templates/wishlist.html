@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | Plan B Trip</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8f6;
+            color: #173b3b;
+        }
+
+        nav {
+            background: white;
+            padding: 12px clamp(16px,4vw,56px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 18px #123c340a;
+            border-bottom:1px solid #dce9e5;
+        }
+
+        .logo {
+            font-size: 27px;
+            color: #087f75;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back {
+            color: #087f75;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .wishlist-links{display:flex;align-items:center;gap:7px}.wishlist-links a{padding:8px 11px;border:1px solid #dce9e5;border-radius:10px;background:#f5faf7;color:#17584f;text-decoration:none;font-size:13px;font-weight:700}
+
+        .container {
+            width:min(1180px,calc(100% - 32px));margin:0 auto;padding:32px 0 48px;
+        }
+        .container>p>a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #cfe4da;border-radius:11px;background:#eff7f3;color:#17584f;text-decoration:none;font-size:13px;font-weight:700}
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 20px #00000008;
+            transition: 0.3s;
+            max-width: 440px;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 35px #00000015;
+        }
+
+        .card img,
+        .card video {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .placeholder {
+            height: 220px;
+            display: grid;
+            place-items: center;
+            background: #dbeae7;
+            font-size: 65px;
+        }
+
+        .content {
+            padding: 22px;
+        }
+
+        .content h2 {
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .location {
+            color: #087f75;
+            font-size: 14px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .map {
+            background: #e5f5f1;
+            color: #087f75;
+            padding: 12px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .remove {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .remove:hover {
+            background: #c62828;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .explore {
+            display: inline-block;
+            margin-top: 15px;
+            background: #087f75;
+            color: white;
+            padding: 14px 25px;
+            border-radius: 12px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            nav{flex-wrap:wrap;gap:8px}.wishlist-links{order:3;width:100%;overflow-x:auto}
+            .logo {
+                font-size: 20px;
+            }
+
+            .back {
+                font-size: 13px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="{% url 'home' %}" class="logo">
+            Plan B Trip ✈️
+        </a>
+
+        <a href="{% url 'home' %}" class="back">
+            ← Back to Home
+        </a>
+        <div class="wishlist-links"><a href="{% url 'social_home' %}">Feed</a><a href="{% url 'social_reels' %}">Reels</a><a href="{% url 'social_profile' %}">Profile</a></div>
+    </nav>
+
+    <main class="container">
+
+        <h1>My Wishlist ❤️</h1><p><a href="{% url 'clear_my_history' %}">Clear my saved places and experiences (review counts first)</a></p>
+
+        <p class="subtitle">
+            Hi {{ user.username }}, your favourite
+            destinations are waiting for you.
+        </p>
+
+        <div class="grid">
+
+            {% for saved in saved_places %}
+
+            <article class="card">
+
+                {% if saved.place.video_url %}
+
+                    <video controls playsinline preload="none">
+                        <source src="{{ saved.place.video_url }}">
+                    </video>
+
+                {% elif saved.place.image_url %}
+
+                    <img src="{{ saved.place.image_url }}"
+                         alt="{{ saved.place.name }}">
+
+                {% else %}
+
+                    <div class="placeholder">🏞️</div>
+
+                {% endif %}
+
+                <div class="content">
+
+                    <h2>{{ saved.place.name }}</h2>
+
+                    <p class="location">
+                        📍 {{ saved.place.city }},
+                        {{ saved.place.state }}
+                    </p>
+
+                    <p class="description">
+                        {{ saved.place.description|truncatewords:25 }}
+                    </p>
+
+                    <div class="details">
+
+                        <span>
+                            ⏰ {{ saved.place.visit_minutes }} min
+                        </span>
+
+                    </div>
+
+                    <div class="actions">
+
+                        {% if saved.place.map_url %}
+                        <a href="{{ saved.place.map_url }}"
+                           class="map"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Get Directions ↗
+                        </a>
+                        {% endif %}
+
+                        <form method="POST" onsubmit="return confirm('Remove this place from your saved list?')"
+                              action="{% url 'toggle_save' saved.place.id %}">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="source"
+                                   value="wishlist">
+
+                            <button type="submit" class="remove">
+                                Remove
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="empty">
+
+                <div style="font-size:65px;">🧳</div>
+
+                <h2>Your wishlist is empty!</h2>
+
+                <p>
+                    Save your favourite places and
+                    plan your next adventure.
+                </p>
+
+                <a href="{% url 'home' %}" class="explore">
+                    Explore Places →
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</body>
+</html>
