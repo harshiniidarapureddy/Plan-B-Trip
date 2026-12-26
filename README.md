@@ -45,3 +45,11 @@ python manage.py test
 
 Run these in a disposable development copy before changing production data.
 
+
+## Free Render web service and Supabase
+
+Use a dedicated Supabase Free project. Create a **private** bucket named `planb-private` with no public policies. Keep the planb schema outside the exposed Data API schemas. Use the session pooler (port 5432) with the password URL-encoded. Transaction pooling does not support the session search path. Create server-only S3 credentials for this project. Never include them in Git or client code.
+
+Create a Render Blueprint from this repo. Check the plan is Free. Enter the session pooler URI as DATABASE_URL, the project reference and region, and the two Storage S3 keys in the Render secret fields. Django uses the assigned Render hostname. Startup creates the planb schema, migrates tables and imports missing catalog rows. No local accounts or uploads are copied.
+
+Check the home page, /install/, signup, save, and a private upload after a restart. Confirm a different account cannot access it. Back up both the database and storage independently. Free services can sleep or pause. Local AI weights are excluded, so content requiring unavailable review must stay private.

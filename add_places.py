@@ -105,8 +105,7 @@ def main():
         print("The Lonar coordinates-only update is checked only for a matching existing record.")
         return
     with transaction.atomic():
-        for data in pending:
-            Place.objects.create(**data)
+        Place.objects.bulk_create([Place(**data) for data in pending], batch_size=200)
         # Modify only missing Lonar coordinates on a matching existing row.
         for place in Place.objects.filter(name__iexact="Lonar Crater Lake", state__iexact="Maharashtra"):
             changes = []
