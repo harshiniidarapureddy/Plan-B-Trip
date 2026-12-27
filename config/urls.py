@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from plans import views
+from plans.auth_forms import TripLoginForm
 
 urlpatterns = [
     path('people/post/<int:post_id>/react/', views.react, name='react'),
@@ -15,6 +16,8 @@ urlpatterns = [
 
     path('login/', auth_views.LoginView.as_view(
         template_name='login.html',
+        authentication_form=TripLoginForm,
+        redirect_authenticated_user=True,
         next_page='home'
     ), name='login'),
 

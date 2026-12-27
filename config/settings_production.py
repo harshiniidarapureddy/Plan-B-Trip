@@ -16,6 +16,7 @@ try:import dj_database_url
 except ImportError as exc:raise RuntimeError("Install release requirements before using production settings.") from exc
 DATABASES={"default":dj_database_url.parse(DATABASE_URL,conn_max_age=600,ssl_require=True)}
 MIDDLEWARE.insert(1,"whitenoise.middleware.WhiteNoiseMiddleware")
+MIDDLEWARE.insert(2, "django.middleware.gzip.GZipMiddleware")
 STATIC_ROOT=BASE_DIR/"staticfiles"
 STORAGES={"default":{"BACKEND":"django.core.files.storage.FileSystemStorage"},"staticfiles":{"BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage"}}
 if os.getenv("SUPABASE_PROJECT_REF"):

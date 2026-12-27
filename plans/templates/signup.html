@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="{% static 'plans/pwa/pwa.css' %}">
     <title>Sign Up | Plan B Trip</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 
     <style>
         * {
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: system-ui, sans-serif;
         }
 
         body {
@@ -136,6 +136,11 @@
             color: #64748b;
             margin-top: 6px;
         }
+    input {font-size:16px;min-width:0}
+        .container {margin:auto;overflow-wrap:anywhere}
+        .existing {display:block;color:#08665c;font-weight:600;margin:12px 0}
+        button:disabled {opacity:.75;cursor:wait}
+        @media(max-width:520px){body{padding:12px}.container{padding:24px 18px}}
     </style>
 </head>
 
@@ -163,6 +168,14 @@
                 <label for="id_username">Username</label>
                 {{ form.username }}
                 {{ form.username.errors }}
+                {% if form.username.errors.as_data.0.code == 'taken' %}
+                <a class="existing" href="{% url 'login' %}" id="existing">Log in with this username →</a>
+                <script>
+                document.getElementById('existing').addEventListener('click', () => {
+                    try { sessionStorage.setItem('tripLogin', document.getElementById('id_username').value); } catch {}
+                });
+                </script>
+                {% endif %}
             </div>
 
             <div class="field">
@@ -194,5 +207,27 @@
 
     </div>
 
-<aside class="pbt-install" id="pbtInstall" aria-live="polite"><p><strong>Take Plan B Trip with you</strong><br><span class="pbt-install-status" id="pbtInstallStatus">Install on this device for a quick app-like launch.</span></p><button type="button" id="pbtInstallButton" hidden>Install app</button><button type="button" id="pbtInstallClose" aria-label="Dismiss install tips">Later</button></aside><script src="{% static 'plans/pwa/pwa.js' %}" defer></script><script src="{% static 'plans/pwa/install.js' %}" defer></script>\n</body>
+<script src="{% static 'plans/pwa/pwa.js' %}" defer></script>
+<script>
+const form = document.querySelector('form');
+const submit = form.querySelector('button[type=submit]');
+const original = submit.textContent.trim();
+const username = form.elements.username;
+username.autocapitalize = 'none';
+username.spellcheck = false;
+username.autocomplete = 'username';
+form.querySelectorAll('input[type=password]').forEach(input => {
+    input.autocomplete = input.name === 'password' ? 'current-password' : 'new-password';
+});
+form.addEventListener('submit', event => {
+    if (submit.disabled) return event.preventDefault();
+    submit.disabled = true;
+    submit.textContent = 'Please wait...';
+});
+window.addEventListener('pageshow', () => {
+    submit.disabled = false;
+    submit.textContent = original;
+});
+</script>
+</body>
 </html>

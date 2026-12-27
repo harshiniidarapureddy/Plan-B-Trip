@@ -91,7 +91,15 @@ body.tour-home #home #photoWall .india-map-stage{grid-template-columns:100%;grid
 #tourPanel .tourButtons,#tourStatus{grid-column:1/-1}
 #tourPanel button,#tourExplore{padding:8px 5px;font-size:12px}
 #tourStatus{text-align:center}
-}</style></head>
+}</style><style>
+@media(max-width:650px){
+.account-nav {max-width:100%;flex-wrap:wrap;overflow:visible;justify-content:center}
+.account-nav .social-toplinks {display:flex;gap:6px;flex-wrap:wrap}
+.account-nav .social-toplinks a:first-child {display:inline-flex}
+header:has(.account-nav){flex-wrap:wrap;height:auto;justify-content:center;gap:8px}
+}
+</style>
+</head>
 <body class="tour-home">
   <header class="shell topbar">
     <button class="brand" id="brandHome" type="button" aria-label="Plan B Trip home and replay the opening animation"><span class="brand-mark">↗</span>Plan B Trip</button>

@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
-from django.contrib.auth.forms import UserCreationForm
+from .auth_forms import SignupForm
+from django.views.decorators.cache import never_cache
+from django.db import IntegrityError, transaction
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Place, SavedPlace, StoryPhoto
@@ -107,16 +109,26 @@ def home(request):
     })
 
 
+@never_cache
 def signup(request):
+    if request.user.is_authenticated:
+        return redirect('home')
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = SignupForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect('home')
+            try:
+                with transaction.atomic():
+                    user = form.save()
+                    login(request, user)
+            except IntegrityError:
+                if not form._meta.model.objects.filter(username=form.cleaned_data['username']).exists():
+                    raise
+                form.add_error('username', form.duplicate_error())
+            else:
+                return redirect('home')
     else:
-        form = UserCreationForm()
+        form = SignupForm()
 
     return render(request, 'signup.html', {
         'form': form
