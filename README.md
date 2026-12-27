@@ -1,5 +1,9 @@
 # Plan B Trip
 
+**Public website** [https://plan-b-trip.onrender.com/](https://plan-b-trip.onrender.com/)
+
+[Log in](https://plan-b-trip.onrender.com/login/) | [Sign up](https://plan-b-trip.onrender.com/signup/) | [Install on mobile](https://plan-b-trip.onrender.com/install/)
+
 Plan B Trip is a Django 5.2 travel discovery and community app. It includes the India place catalogue, responsive templates, private-by-default social features, local media moderation hooks, and an installable PWA shell.
 
 ## Run locally (Windows PowerShell)
