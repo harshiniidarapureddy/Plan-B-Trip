@@ -1,0 +1,3 @@
+<form method="post" action="{% url 'react' p.pk %}">{% csrf_token %}
+<input type="hidden" name="source" value="{{ source }}">
+<button class="heart" type="submit" name="like" value="{% if p.liked %}0{% else %}1{% endif %}" aria-pressed="{{ p.liked|yesno:'true,false' }}">{% if p.liked %}♥ Liked{% else %}♡ Like{% endif %} · {{ p.like_count }}</button></form>

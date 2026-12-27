@@ -43,3 +43,32 @@ class LaunchTests(TestCase):
         self.client.force_login(user)
         self.client.post(url)
         self.assertFalse(SavedPlace.objects.exists())
+
+    def test_travel_feed(self):
+        from .models import TravelPost, TravelStory, TravelerProfile
+        author = get_user_model().objects.create_user(username='author')
+        viewer = get_user_model().objects.create_user(username='viewer')
+        place = Place.objects.create(name='Test Lake', city='Test', state='Test')
+        post = TravelPost.objects.create(author=author, place=place, caption='My lakeside trip')
+        self.client.force_login(viewer)
+        self.assertNotContains(self.client.get('/people/'), post.caption)
+        url = f'/people/post/{post.pk}/react/'
+        self.assertEqual(self.client.post(url, {'like':'1'}).status_code, 404)
+        profile, _ = TravelerProfile.objects.get_or_create(user=author)
+        profile.visibility='public'
+        profile.save()
+        post.visibility='public'
+        post.is_approved=True
+        post.save()
+        self.assertContains(self.client.get('/people/'), post.caption)
+        self.assertContains(self.client.get('/people/reels/'), 'Golden Temple')
+        self.client.post(url, {'like':'1'})
+        self.assertTrue(post.likes.filter(pk=viewer.pk).exists())
+        self.client.post(url, {'like':'0'})
+        self.assertFalse(post.likes.exists())
+        review = TravelStory.objects.create(user=author, place=place, rating=5,
+            title='Lake', experience='A lovely walk', best_for='family', is_approved=True, visibility='private')
+        self.assertEqual(self.read_data(self.client.get('/'), 'place-data')[0]['votes'], {})
+        review.visibility='public'
+        review.save()
+        self.assertEqual(self.read_data(self.client.get('/'), 'place-data')[0]['votes'], {'family':1})

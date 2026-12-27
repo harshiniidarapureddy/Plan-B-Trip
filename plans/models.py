@@ -280,6 +280,7 @@ class CloseFriend(models.Model):
 
 
 class TravelPost(models.Model):
+    likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='liked_trip_posts', blank=True)
     VISIBILITY = [('private', 'Only me'), ('followers', 'Accepted followers'), ('close_friends', 'Close friends'), ('public', 'Public after review')]
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='travel_posts')
     place = models.ForeignKey('Place', on_delete=models.PROTECT, related_name='travel_posts')

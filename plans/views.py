@@ -10,7 +10,22 @@ from django.db.models import Avg, Count, Q, F, Value, Case, When, CharField
 from django.db.models.functions import StrIndex, Substr
 
 
+import json
+from pathlib import Path
+
+CATALOG_MEDIA = json.loads(Path(__file__).with_name("catalog_media.json").read_text(encoding="utf-8"))
+
+
 def home(request):
+    from .models import TravelStory
+    votes = {}
+    reviews = TravelStory.objects.filter(
+        visibility='public', is_approved=True, user__traveler_profile__visibility='public',
+        rating__gte=4,
+    ).values('place_id', 'best_for').annotate(total=Count('user_id', distinct=True))
+    for review in reviews:
+        votes.setdefault(review['place_id'], {})[review['best_for']] = review['total']
+
 
     places = Place.objects.annotate(
         has_photo=~Q(image_url=''),
@@ -71,6 +86,7 @@ def home(request):
 
     return render(request, 'home.html', {
         'places': places,
+        'catalog_media': CATALOG_MEDIA,
         'place_data': [
             {
                 'id': place.pk, 'name': place.name, 'city': place.city,
@@ -79,7 +95,7 @@ def home(request):
                 'budget': place.budget, 'lat': place.latitude, 'lon': place.longitude,
                 'mapUrl': place.map_url, 'photoSearch': '', 'videoSearch': '',
                 'hidden': place.is_hidden_gem, 'recommended': place.is_recommended,
-                'featureCode': '',
+                'featureCode': '', 'votes': votes.get(place.pk, {}),
             }
             for place in places
         ],
@@ -455,15 +471,12 @@ def social_home(request):
             from django.contrib import messages
             messages.warning(request, 'Saved as a private draft for you only. It was not shared because the local AI check is unavailable.')
         return redirect('social_home')
-    follows = FollowRequest.objects.filter(follower=request.user, status='accepted').values_list('followed_id', flat=True)
-    ids = list(follows) + [request.user.pk]
-    posts = [p for p in TravelPost.objects.filter(Q(visibility='public', is_approved=True, author__traveler_profile__visibility='public') | Q(author_id=request.user.pk) | Q(visibility='followers', author_id__in=follows) | Q(visibility='close_friends', author__close_friend_edges__friend=request.user)).select_related('author','place').distinct()[:100] if _can_view(p.author,p.visibility,p.is_approved,request.user)]
-    moments = [m for m in TravelMoment.objects.filter(expires_at__gt=timezone.now()).select_related('author','place').order_by('-created_at')[:100] if _can_view(m.author,m.visibility,m.is_approved,request.user)]
-    demo_places=[]
-    for place in Place.objects.exclude(image_url='').filter(travel_tips__contains='Photo/video credit:').order_by('-is_recommended','name')[:3]:
-        credit=place.travel_tips.partition('Photo/video credit:')[2].split('• Plan B verified silent video')[0].strip(' |;·')
-        demo_places.append({'place':place,'credit':credit})
-    return render(request, 'plans/social_home.html', {'form':form,'posts':posts,'moments':moments,'reels':posts,'demo_places':demo_places})
+    posts, moments = _visible_social_rows(request.user)
+    return render(request, 'plans/social_home.html', {
+        'form': form, 'posts': posts, 'moments': moments,
+        'destinations': CATALOG_MEDIA[:12],
+    })
+
 
 @login_required(login_url='login')
 def social_profile(request, username=None):
@@ -540,11 +553,21 @@ def social_moment_create(request):
 
 @login_required(login_url='login')
 def social_reels(request):
-    candidates=TravelPost.objects.filter(video__gt='').select_related('author','place').order_by('-created_at')[:200]
-    reels=[p for p in candidates if _can_view(p.author,p.visibility,p.is_approved,request.user)]
-    demo_reel=Place.objects.filter(travel_tips__contains='Plan B verified silent video',video_url__gt='').exclude(image_url='').order_by('name').first()
-    demo_reel_credit = demo_reel.travel_tips.partition('Photo/video credit:')[2].split('• Plan B verified silent video')[0].strip(' |;·') if demo_reel else ''
-    return render(request,'plans/reels.html',{'reels':reels,'demo_reel':demo_reel,'demo_reel_credit':demo_reel_credit})
+    reels = _visible_rows(TravelPost, request.user).filter(video__gt='')[:100]
+    clip = next((x for x in CATALOG_MEDIA if x['video_url'] and x['video_silent_verified']=='yes'), None)
+    return render(request, 'plans/reels.html', {'reels': reels, 'clip': clip})
+
+
+@login_required(login_url='login')
+@require_POST
+def react(request, post_id):
+    post = get_object_or_404(_visible_rows(TravelPost, request.user), pk=post_id)
+    if request.POST.get('like') == '1':
+        post.likes.add(request.user)
+    else:
+        post.likes.remove(request.user)
+    return redirect('social_reels' if request.POST.get('source') == 'reels' else 'social_home')
+
 
 def social_avatar(request, user_id):
     from django.contrib.auth import get_user_model
@@ -568,7 +591,7 @@ def social_media(request, kind, media_id):
     if not _can_view(obj.author,obj.visibility,obj.is_approved,request.user): raise Http404
     f=obj.photo or obj.video
     if not f: raise Http404
-    try: response=FileResponse(f.open('rb'),content_type='video/mp4' if obj.video else None)
+    try: response=FileResponse(f.open('rb'),content_type=('video/webm' if f.name.lower().endswith('.webm') else 'video/mp4') if obj.video else None)
     except FileNotFoundError: raise Http404
     response['Cache-Control']='private, no-store'; response['X-Content-Type-Options']='nosniff'; return response
 
@@ -641,23 +664,33 @@ def clear_my_history(request):
 def demo_social(request):
     return redirect('social_home')
 
+def _visible_rows(model, user):
+    from django.db.models import Exists, OuterRef
+    following = FollowRequest.objects.filter(follower=user, status='accepted').values('followed_id')
+    close = CloseFriend.objects.filter(friend=user).values('owner_id')
+    rows = model.objects.filter(
+        Q(author=user) |
+        Q(visibility='public', is_approved=True, author__traveler_profile__visibility='public') |
+        Q(visibility='followers', author_id__in=following) |
+        Q(visibility='close_friends', author_id__in=close)
+    ).select_related('author', 'place').order_by('-created_at')
+    if model == TravelMoment:
+        return rows.filter(expires_at__gt=timezone.now())
+    return rows.annotate(
+        liked=Exists(TravelPost.objects.filter(pk=OuterRef('pk'), likes=user)),
+        like_count=Count('likes')
+    ).prefetch_related('comments__author')
+
+
 def _visible_social_rows(user):
-    follows=FollowRequest.objects.filter(follower=user,status='accepted').values_list('followed_id',flat=True)
-    posts=TravelPost.objects.filter(
-        Q(visibility='public',is_approved=True,author__traveler_profile__visibility='public') |
-        Q(author_id=user.pk) | Q(visibility='followers',author_id__in=follows) |
-        Q(visibility='close_friends',author__close_friend_edges__friend=user)
-    ).select_related('author','place').distinct()[:150]
-    visible_posts=[p for p in posts if _can_view(p.author,p.visibility,p.is_approved,user)]
-    moments=TravelMoment.objects.filter(expires_at__gt=timezone.now()).select_related('author','place').order_by('-created_at')[:150]
-    visible_moments=[m for m in moments if _can_view(m.author,m.visibility,m.is_approved,user)]
-    return visible_posts,visible_moments
+    return _visible_rows(TravelPost, user)[:100], _visible_rows(TravelMoment, user)[:100]
+
 
 @login_required(login_url='login')
 @require_GET
 def social_refresh(request):
     posts,moments=_visible_social_rows(request.user)
-    stamps=[f'p:{p.pk}:{p.created_at.isoformat()}:{p.is_approved}:{p.visibility}:{p.comments.count()}' for p in posts]
+    stamps=[f'p:{p.pk}:{p.created_at.isoformat()}:{p.is_approved}:{p.visibility}:{p.comments.count()}:{p.like_count}' for p in posts]
     stamps += [f'm:{m.pk}:{m.created_at.isoformat()}:{m.expires_at.isoformat()}:{m.is_approved}:{m.visibility}' for m in moments]
     revision=hashlib.sha256('|'.join(stamps).encode()).hexdigest()
     response=JsonResponse({'revision':revision,'visible_posts':len(posts),'active_moments':len(moments),'checked_at':timezone.now().isoformat()})

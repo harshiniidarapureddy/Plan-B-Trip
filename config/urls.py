@@ -4,6 +4,7 @@ from django.contrib.auth import views as auth_views
 from plans import views
 
 urlpatterns = [
+    path('people/post/<int:post_id>/react/', views.react, name='react'),
     path('admin/', admin.site.urls),
 
     path('', views.home, name='home'),
