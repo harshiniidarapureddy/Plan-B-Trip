@@ -71,7 +71,19 @@ def home(request):
 
     return render(request, 'home.html', {
         'places': places,
-        'saved_ids': saved_ids,
+        'place_data': [
+            {
+                'id': place.pk, 'name': place.name, 'city': place.city,
+                'state': place.state, 'category': place.category,
+                'description': place.description, 'tips': place.travel_tips,
+                'budget': place.budget, 'lat': place.latitude, 'lon': place.longitude,
+                'mapUrl': place.map_url, 'photoSearch': '', 'videoSearch': '',
+                'hidden': place.is_hidden_gem, 'recommended': place.is_recommended,
+                'featureCode': '',
+            }
+            for place in places
+        ],
+        'saved_ids': sorted(saved_ids),
         'hero_places': hero_places,
         'recommended_places': recommended_places,
         'hidden_gems': hidden_gems,
