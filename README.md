@@ -1,8 +1,10 @@
 # Plan B Trip
 
-**Public website** [https://plan-b-trip.onrender.com/](https://plan-b-trip.onrender.com/)
+## Share a temporary public preview from Windows
 
-[Log in](https://plan-b-trip.onrender.com/login/) | [Sign up](https://plan-b-trip.onrender.com/signup/) | [Install on mobile](https://plan-b-trip.onrender.com/install/)
+Install Cloudflare cloudflared and Python dependencies with `python -m pip install -r requirements.txt waitress`. Run `python share_trip.py` in the VS Code terminal. Open the HTTPS address printed beside **Public website**. Press Ctrl+C in that terminal to stop sharing.
+
+Anyone with the link can access the preview while the laptop and tunnel are running. The address changes on restart. Accounts and uploads stay on this PC under `%LOCALAPPDATA%/PlanBTrip/preview`, separate from any hosted service. Use test data only.
 
 Plan B Trip is a Django 5.2 travel discovery and community app. It includes the India place catalogue, responsive templates, private-by-default social features, local media moderation hooks, and an installable PWA shell.
 
